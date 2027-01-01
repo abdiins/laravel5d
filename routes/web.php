@@ -10,6 +10,9 @@ use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\TagController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PeriodeController;
+use App\Http\Controllers\PraktikumController;
+use App\Http\Controllers\ProdiController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -25,7 +28,7 @@ Route::middleware('guest')->group(function () {
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-// Protected Admin & Merchant Panel Routes
+// Protected Admin & Merchant Panel Routes (LokalBites)
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin,merchant'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
@@ -52,3 +55,16 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin,merchant
         Route::resource('users', UserController::class)->except(['show']);
     });
 });
+
+// Upstream SIMTIKUM Routes
+Route::view('/dashboard', 'dashboard')->name('dashboard');
+Route::view('/tables', 'tables')->name('tables');
+Route::view('/edit', 'edit')->name('edit');
+
+Route::resource('periode', PeriodeController::class);
+Route::get('/laporan/periode', [PeriodeController::class, 'cetak'])->name('laporan.periode');
+
+Route::resource('prodi', ProdiController::class)->except('show');
+Route::get('/laporan/prodi', [ProdiController::class, 'cetak'])->name('laporan.prodi');
+
+Route::resource('praktikum', PraktikumController::class)->except('show');

@@ -18,8 +18,10 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 0. Seed Periode from upstream
+        // 0. Seed SIMTIKUM tables from upstream
         $this->call(PeriodeSeeder::class);
+        $this->call(ProdiSeeder::class);
+        $this->call(PraktikumSeeder::class);
 
         // 1. Seed Categories
         $this->call(CategorySeeder::class);

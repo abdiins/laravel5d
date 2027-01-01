@@ -8,16 +8,24 @@ use Illuminate\Http\Request;
 
 class ReviewController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $reviews = Review::with(['customer', 'merchant', 'order'])->latest()->get();
+        $user = $request->user();
+        $reviews = Review::with(['customer', 'merchant', 'order'])
+            ->when($user->isMerchant(), fn ($q) => $q->whereHas('merchant', fn ($m) => $m->where('user_id', $user->id)))
+            ->latest()
+            ->get();
+
         return view('admin.reviews.index', compact('reviews'));
     }
 
-    public function destroy(Review $review)
+    public function destroy(Request $request, Review $review)
     {
+        if (! $request->user()->isAdmin()) {
+            abort(403, 'Only administrators can delete reviews.');
+        }
+
         $review->delete();
         return redirect()->route('admin.reviews.index')->with('success', 'Review deleted successfully!');
     }
 }
-

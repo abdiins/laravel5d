@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -31,7 +34,31 @@ class Order extends Model
         return [
             'total_amount' => 'decimal:2',
             'delivery_fee' => 'decimal:2',
+            'status' => OrderStatus::class,
+            'payment_status' => PaymentStatus::class,
         ];
+    }
+
+    public function scopeWithStatus(Builder $query, ?string $status): Builder
+    {
+        return $status ? $query->where('status', $status) : $query;
+    }
+
+    public function scopeWithPaymentStatus(Builder $query, ?string $paymentStatus): Builder
+    {
+        return $paymentStatus ? $query->where('payment_status', $paymentStatus) : $query;
+    }
+
+    public function scopeSearch(Builder $query, ?string $term): Builder
+    {
+        if (! $term) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $sub) use ($term) {
+            $sub->where('order_code', 'like', "%{$term}%")
+                ->orWhereHas('customer', fn (Builder $c) => $c->where('name', 'like', "%{$term}%"));
+        });
     }
 
     public function customer(): BelongsTo

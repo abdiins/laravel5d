@@ -2,8 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Enums\UserRole;
 use App\Models\Category;
-use App\Models\Tag;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -11,8 +12,18 @@ class AdminDashboardTest extends TestCase
 {
     use RefreshDatabase;
 
+    private function actingAsAdmin(): User
+    {
+        $admin = User::factory()->create(['role' => UserRole::Admin]);
+        $this->actingAs($admin);
+
+        return $admin;
+    }
+
     public function test_admin_dashboard_can_be_rendered(): void
     {
+        $this->actingAsAdmin();
+
         $response = $this->get('/admin/dashboard');
         $response->assertStatus(200);
         $response->assertSee('LokalBites Dashboard');
@@ -20,6 +31,8 @@ class AdminDashboardTest extends TestCase
 
     public function test_admin_categories_page_can_be_rendered(): void
     {
+        $this->actingAsAdmin();
+
         Category::create([
             'name' => 'Minuman Tradisional',
             'slug' => 'minuman-tradisional',
@@ -34,6 +47,8 @@ class AdminDashboardTest extends TestCase
 
     public function test_can_create_new_category(): void
     {
+        $this->actingAsAdmin();
+
         $response = $this->post('/admin/categories', [
             'name' => 'Camilan Gurih',
             'slug' => 'camilan-gurih',
@@ -49,6 +64,8 @@ class AdminDashboardTest extends TestCase
 
     public function test_can_create_new_tag(): void
     {
+        $this->actingAsAdmin();
+
         $response = $this->post('/admin/tags', [
             'name' => 'Favorit Pelanggan',
             'slug' => 'favorit-pelanggan',
@@ -63,6 +80,8 @@ class AdminDashboardTest extends TestCase
 
     public function test_admin_menus_page_can_be_rendered(): void
     {
+        $this->actingAsAdmin();
+
         $response = $this->get('/admin/menus');
         $response->assertStatus(200);
         $response->assertSee('Menu Management Dashboard');
@@ -70,6 +89,8 @@ class AdminDashboardTest extends TestCase
 
     public function test_admin_orders_page_can_be_rendered(): void
     {
+        $this->actingAsAdmin();
+
         $response = $this->get('/admin/orders');
         $response->assertStatus(200);
         $response->assertSee('Order Management Dashboard');
@@ -77,9 +98,10 @@ class AdminDashboardTest extends TestCase
 
     public function test_admin_reviews_page_can_be_rendered(): void
     {
+        $this->actingAsAdmin();
+
         $response = $this->get('/admin/reviews');
         $response->assertStatus(200);
         $response->assertSee('Review Management Dashboard');
     }
 }
-

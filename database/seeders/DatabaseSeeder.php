@@ -38,11 +38,21 @@ class DatabaseSeeder extends Seeder
             $tags->push(Tag::updateOrCreate(['slug' => $t['slug']], $t));
         }
 
-        // 3. Seed Demo Customer User
+        // 3. Seed Demo Admin & Customer Users
+        User::updateOrCreate(
+            ['email' => 'admin@lokalbites.test'],
+            [
+                'name' => 'LokalBites Admin',
+                'role' => 'admin',
+                'password' => Hash::make('password'),
+            ]
+        );
+
         $customerUser = User::updateOrCreate(
             ['email' => 'customer@lokalbites.test'],
             [
                 'name' => 'Muhammad Abdi Nur Salam',
+                'role' => 'customer',
                 'password' => Hash::make('password'),
             ]
         );
@@ -88,6 +98,7 @@ class DatabaseSeeder extends Seeder
                 ['email' => $m['owner_email']],
                 [
                     'name' => $m['owner_name'],
+                    'role' => 'merchant',
                     'password' => Hash::make('password'),
                 ]
             );
@@ -193,7 +204,7 @@ class DatabaseSeeder extends Seeder
             [
                 'user_id' => $customerUser->id,
                 'merchant_id' => $m1->id,
-                'total_amount' => 74000,
+                'total_amount' => 84000,
                 'delivery_fee' => 10000,
                 'status' => 'delivered',
                 'delivery_address' => 'Jl. Brigjend H. Hasan Basry No. 45, Kayu Tangi, Banjarmasin',
@@ -241,7 +252,7 @@ class DatabaseSeeder extends Seeder
             [
                 'user_id' => $customerUser->id,
                 'merchant_id' => $m2->id,
-                'total_amount' => 90000,
+                'total_amount' => 100000,
                 'delivery_fee' => 10000,
                 'status' => 'processing',
                 'delivery_address' => 'Jl. Brigjend H. Hasan Basry No. 45, Kayu Tangi, Banjarmasin',
